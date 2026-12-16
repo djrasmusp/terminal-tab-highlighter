@@ -1,0 +1,16 @@
+# Gradle / Kotlin / IntelliJ Platform
+.gradle/
+build/
+.kotlin/
+.intellijPlatform/
+
+# IDE
+.idea/
+*.iml
+out/
+
+# macOS
+.DS_Store
+
+# Original prototype download
+/terminal-tab-color.zip

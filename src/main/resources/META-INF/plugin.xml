@@ -1,0 +1,35 @@
+<idea-plugin>
+    <id>com.rasmusp.terminal-tab-color</id>
+    <name>Terminal Tab Color</name>
+    <vendor>Rasmus</vendor>
+    <description><![CDATA[
+        Right-click a terminal tab and pick a color for it, from a list or a color picker.
+        Colors are remembered per project by the IDE itself (workspace.xml).
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>org.jetbrains.plugins.terminal</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <projectService serviceImplementation="com.rasmusp.terminaltabcolor.TerminalTabColorService"/>
+        <applicationService serviceImplementation="com.rasmusp.terminaltabcolor.TerminalTabColorRules"/>
+        <postStartupActivity implementation="com.rasmusp.terminaltabcolor.TerminalTabColorStartup"/>
+    </extensions>
+
+    <actions>
+        <!-- Always reachable via Tools menu / Find Action. TerminalTabColorStartup additionally
+             tries to add it to the terminal tab's right-click menu (see TerminalMenuHook). -->
+        <action id="TerminalTabColor.SetColor"
+                class="com.rasmusp.terminaltabcolor.SetTerminalTabColorAction"
+                text="Set Terminal Tab Color…"
+                description="Choose a color for the selected terminal tab">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+        </action>
+        <action id="TerminalTabColor.EditRules"
+                class="com.rasmusp.terminaltabcolor.EditTerminalTabColorRulesAction"
+                text="Edit Terminal Tab Color Rules…"
+                description="Choose which command gives which terminal tab color (e.g. claude = orange)">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+        </action>
+    </actions>
+</idea-plugin>
