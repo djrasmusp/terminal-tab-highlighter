@@ -1,11 +1,29 @@
 <idea-plugin>
     <id>com.rasmusp.terminal-tab-color</id>
     <name>Terminal Tab Color</name>
-    <vendor>Rasmus</vendor>
+    <vendor url="https://rasmusp.com">rasmusp</vendor>
+
     <description><![CDATA[
-        Right-click a terminal tab and pick a color for it, from a list or a color picker.
-        Colors are remembered per project by the IDE itself (workspace.xml).
+        <p>Color your terminal tabs, so you can tell them apart at a glance.</p>
+        <ul>
+            <li><b>Pick a color by hand:</b> right-click a terminal tab and choose
+                <i>Set Terminal Tab Color…</i>. Choose one of eight preset colors, a custom color
+                from the color picker, or clear the color.</li>
+            <li><b>Color by command:</b> a tab changes color automatically while a known command runs
+                in it. By default <code>claude</code> turns the tab orange and <code>opencode</code>
+                turns it green. Edit the rules under <i>Tools | Edit Terminal Tab Color Rules…</i>.</li>
+        </ul>
+        <p>Manual colors are remembered per project by the IDE. Automatic colors need the terminal's
+        shell integration, which supports Bash, Zsh and PowerShell.</p>
     ]]></description>
+
+    <change-notes><![CDATA[
+        <p>First release.</p>
+        <ul>
+            <li>Set a terminal tab's color from its right-click menu: preset colors, a color picker or clear.</li>
+            <li>Automatic tab colors by running command, with editable rules.</li>
+        </ul>
+    ]]></change-notes>
 
     <depends>com.intellij.modules.platform</depends>
     <depends>org.jetbrains.plugins.terminal</depends>
