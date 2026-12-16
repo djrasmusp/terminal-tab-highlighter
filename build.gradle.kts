@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "com.rasmusp"
-version = "1.0.0"
+version = providers.gradleProperty("pluginVersion").get()
 
 repositories {
     mavenCentral()
@@ -37,4 +37,11 @@ intellijPlatform {
         }
     }
     buildSearchableOptions = false
+
+    publishing {
+        // Never commit the token. Locally: jetbrainsMarketplaceToken in ~/.gradle/gradle.properties.
+        // In GitHub Actions: the PUBLIC_TOKEN repository secret, passed in as PUBLISH_TOKEN.
+        token = providers.gradleProperty("jetbrainsMarketplaceToken")
+            .orElse(providers.environmentVariable("PUBLISH_TOKEN"))
+    }
 }
