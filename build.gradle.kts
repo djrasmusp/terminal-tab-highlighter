@@ -40,7 +40,7 @@ intellijPlatform {
 
     publishing {
         // Never commit the token. Locally: jetbrainsMarketplaceToken in ~/.gradle/gradle.properties.
-        // In GitHub Actions: the PUBLIC_TOKEN repository secret, passed in as PUBLISH_TOKEN.
+        // In GitHub Actions: the PUBLISH_TOKEN repository secret, passed in as an env variable.
         token = providers.gradleProperty("jetbrainsMarketplaceToken")
             .orElse(providers.environmentVariable("PUBLISH_TOKEN"))
     }
