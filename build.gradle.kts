@@ -15,10 +15,11 @@ repositories {
 
 dependencies {
     intellijPlatform {
-        // Compiled against the locally installed WebStorm 2026.2 (override with -PlocalIde=/path/to/IDE.app).
-        // The plugin only uses platform APIs plus the bundled Terminal plugin, so it also loads in
-        // PhpStorm, Rider, IntelliJ IDEA etc. of the same version.
-        local(providers.gradleProperty("localIde").getOrElse("/Applications/WebStorm.app"))
+        // Compiles against IntelliJ IDEA (platformVersion in gradle.properties), or against an installed
+        // IDE with -PlocalIde=/path/to/IDE.app. The plugin only uses platform APIs plus the bundled
+        // Terminal plugin, so it loads in WebStorm, PhpStorm, Rider etc. of the same version.
+        val localIde = providers.gradleProperty("localIde").orNull
+        if (localIde != null) local(localIde) else intellijIdea(providers.gradleProperty("platformVersion"))
         bundledPlugin("org.jetbrains.plugins.terminal")
     }
 }

@@ -1,51 +1,69 @@
-# Terminal Tab Color (prototype 2)
+# Terminal Tab Color
 
-Farver terminal-tabs i JetBrains IDE'er: manuelt med højreklik, og automatisk efter den kommando, der kører.
+A JetBrains IDE plugin that colors terminal tabs, so you can tell them apart at a glance.
 
-**Status: skrevet, men ikke kompileret eller afprøvet.** Arbejdsmiljøet, koden er skrevet i, kunne ikke nå
-JetBrains' og Gradles servere. Første kørsel kan derfor give en lille kompileringsfejl, som er hurtig at rette.
+- **Pick a color by hand:** right-click a terminal tab and choose **Set Terminal Tab Color…**. Pick one of
+  eight preset colors, **Custom…** for a color picker, or **Clear color**.
+- **Color by command:** a tab changes color automatically while a known command runs in it.
+  By default `claude` turns the tab orange and `opencode` turns it green. When the command
+  ends, the tab goes back to its manual color, or to none.
 
-## Byg
+Works in IntelliJ IDEA, WebStorm, PhpStorm, Rider and the other JetBrains IDEs, version 2026.2 and later.
 
-Kræver JDK 21. Åbn mappen i IntelliJ IDEA (Gradle-sync sker automatisk), eller kør i en terminal:
+## Usage
 
-    gradle buildPlugin        # hvis du har Gradle installeret (brew install gradle)
+### Manual colors
 
-Pluginet ligger bagefter i `build/distributions/terminal-tab-color-0.1.0.zip`.
-Vil du prøve det i en afskærmet IDE først: `gradle runIde`.
+Right-click a terminal tab → **Set Terminal Tab Color…**. The action is also under
+**Tools → Set Terminal Tab Color…** and in **Find Action**, where it applies to the selected tab.
 
-Giver bygget fejl om `com.intellij.terminal.frontend...` (ukendte klasser), så tilføj i `build.gradle.kts`
-under `intellijPlatform { ... }` en linje `bundledModule("intellij.terminal.frontend")`.
-Giver `ColorChooser.chooseColor` en fejl, står der en reserve i en kommentar i `SetTerminalTabColorAction.kt`.
+Manual colors are saved per project by the IDE itself (in `.idea/workspace.xml`), so they survive
+a restart. A color belongs to the tab's name: rename the tab and the color follows it. Two tabs with
+the same name share a color.
 
-## Installér
+### Automatic colors
 
-Settings > Plugins > tandhjulet > Install Plugin from Disk… > vælg zip-filen. Genstart IDE'en.
+**Tools → Edit Terminal Tab Color Rules…** opens the rules, one per line:
 
-## Automatisk farve efter kommando
+```
+claude=#F7811F
+opencode=#46A758
+```
 
-Standardregler: `opencode` = grøn, `claude` = orange.
+The rules apply in every project. A command is matched on its first word, also after `&&`, `||`,
+`;` and `|`. `sudo`, `env`, `time`, `nohup`, `exec`, `command` and variable assignments such as
+`FOO=1` are skipped, so `FOO=1 sudo claude` still matches `claude`.
 
-- Fanen får farven, mens kommandoen kører, og går tilbage til den manuelle farve (eller ingen), når kommandoen slutter.
-- Regler redigeres under Tools > Edit Terminal Tab Color Rules… En regel pr. linje: `kommando=#RRGGBB`.
-- Kommandoen genkendes på sit første ord (også efter `&&`, `;` og `|`). `FOO=1`, `sudo`, `env`, `time` osv. springes over.
-- Kræver, at terminalens shell integration virker. Det gør den kun for Bash, Zsh og PowerShell
-  (og ikke for Zsh med Powerlevel10k). Bruger du en anden shell, virker kun den manuelle farve.
-- Bruger terminal-API'et fra 2025.3, som JetBrains kalder eksperimentelt. Er det ændret i din version,
-  slår pluginet kun den automatiske del fra (der står en advarsel i `idea.log`), og manuel farve virker stadig.
+Automatic colors rely on the terminal's shell integration, which exists for **Bash, Zsh and
+PowerShell**. In other shells only manual colors work. The plugin uses the terminal's command API,
+which JetBrains marks as experimental. If a future IDE version changes it, automatic coloring
+turns off and manual colors keep working.
 
-## Manuel farve
+## Building
 
-1. Højreklik en tab. Findes "Set Terminal Tab Color…" der, så vælg en farve.
-   Ellers: Tools > Set Terminal Tab Color… (virker på den valgte tab), eller Find Action (Cmd/Ctrl+Shift+A).
-2. Prototypen sætter BÅDE den indbyggede `tabColor` og en farvet prik som ikon:
-   - ser du en farvet fane, virker `tabColor`, og ikonet kan fjernes
-   - ser du kun prikken, tegner terminalen ikke `tabColor`, og prikken er løsningen
-3. Luk og åbn projektet igen. Den manuelle farve bør være tilbage (IDE'en gemmer den selv i `.idea/workspace.xml`).
+Requires a JDK 17 or newer to run Gradle. Gradle downloads Java 25 and the IntelliJ Platform
+itself.
 
-## Kendte begrænsninger
+```sh
+./gradlew buildPlugin
+```
 
-- Den manuelle farve er knyttet til tabbens navn. Omdøbes en tab, følger farven med. Har to tabs samme navn, deler de farve.
-- Menuplaceringen er fundet ved at lede efter den gruppe, der indeholder terminalens "Rename"-handling.
-  Resultatet står i `idea.log` (søg på `TerminalTabColor`).
-- Regler er fælles for alle projekter. Manuelle farver gemmes pr. projekt.
+The plugin zip ends up in `build/distributions/`. Install it with
+**Settings → Plugins → ⚙ → Install Plugin from Disk…**.
+
+To compile against an IDE you have installed instead of downloading one:
+
+```sh
+./gradlew buildPlugin -PlocalIde=/Applications/WebStorm.app
+```
+
+The platform version is set by `platformVersion` in `gradle.properties`.
+
+## Troubleshooting
+
+The plugin writes to the IDE log (**Help → Show Log in Finder/Explorer**). Search `idea.log` for
+`TerminalTabColor` to see which menu it hooked into and which commands it detected.
+
+## License
+
+[MIT](LICENSE)
