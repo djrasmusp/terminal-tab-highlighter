@@ -6,6 +6,8 @@ built becomes the plugin's "What's New" on the JetBrains Marketplace.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-23
+
 ### Added
 
 - Command colors are edited under **Settings | Tools | Terminal Tab Color**, with a color picker for each command.
@@ -28,3 +30,7 @@ built becomes the plugin's "What's New" on the JetBrains Marketplace.
 
 - Set a terminal tab's color by hand: eight preset colors, a color picker, or clear.
 - Automatic tab colors while a known command runs, e.g. `claude` turns the tab orange and `opencode` green.
+
+[Unreleased]: https://github.com/djrasmusp/terminal-tab-highlighter/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/djrasmusp/terminal-tab-highlighter/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/djrasmusp/terminal-tab-highlighter/commits/v1.0.0
