@@ -6,11 +6,11 @@
 
 A JetBrains IDE plugin that colors terminal tabs, so you can tell them apart at a glance.
 
-- **Pick a color by hand:** right-click a terminal tab and choose **Set Terminal Tab Color…**. Pick one of
+- **Pick a color by hand:** right-click a terminal tab and choose **Color Terminal Tab**. Pick one of
   eight preset colors, **Custom…** for a color picker, or **Clear color**.
 - **Color by command:** a tab changes color automatically while a known command runs in it.
   By default `claude` turns the tab orange and `opencode` turns it green. When the command
-  ends, the tab goes back to its manual color, or to none.
+  ends, the tab loses the color again. A color picked by hand wins over the command color.
 
 Works in IntelliJ IDEA, WebStorm, PhpStorm, Rider and the other JetBrains IDEs, version 2026.2 and later.
 
@@ -18,21 +18,25 @@ Works in IntelliJ IDEA, WebStorm, PhpStorm, Rider and the other JetBrains IDEs, 
 
 ### Manual colors
 
-Right-click a terminal tab → **Set Terminal Tab Color…**. The action is also under
-**Tools → Set Terminal Tab Color…** and in **Find Action**, where it applies to the selected tab.
+Right-click a terminal tab → **Color Terminal Tab**. It is also in **Find Action** while the
+terminal has focus, where it applies to the selected tab.
 
-Manual colors are saved per project by the IDE itself (in `.idea/workspace.xml`), so they survive
-a restart. A color belongs to the tab's name: rename the tab and the color follows it. Two tabs with
-the same name share a color.
+A color picked by hand wins over the command color, also while that command runs. It belongs to
+that one tab until you close it, and is not saved: new tabs, new windows and a restarted IDE start
+from the command colors. **Clear color** hands the tab back to the command colors.
 
 ### Automatic colors
 
-**Tools → Edit Terminal Tab Color Rules…** opens the rules, one per line:
+Edit the commands and their colors under **Settings → Tools → Terminal Tab Color**. Use **+** and
+**−** to add or remove a command, and double-click a color to change it. By default:
 
-```
-claude=#F7811F
-opencode=#46A758
-```
+| Command    | Color     |
+|------------|-----------|
+| `claude`   | `#F7811F` |
+| `opencode` | `#46A758` |
+
+**Show the color as** at the top of that page picks the look: a colored tab, or a small colored
+dot before the tab name.
 
 The rules apply in every project. A command is matched on its first word, also after `&&`, `||`,
 `;` and `|`. `sudo`, `env`, `time`, `nohup`, `exec`, `command` and variable assignments such as
@@ -63,10 +67,23 @@ To compile against an IDE you have installed instead of downloading one:
 
 The platform version is set by `platformVersion` in `gradle.properties`.
 
+## Releasing
+
+Changes are collected in [CHANGELOG.md](CHANGELOG.md) under **Unreleased**. The section for the
+version being built becomes the plugin's "What's New" on the JetBrains Marketplace.
+
+1. Set `pluginVersion` in `gradle.properties` to the new version.
+2. Run `./gradlew patchChangelog`. It turns **Unreleased** into a dated section for that version.
+3. Commit, merge to `main`, then tag the merge with `v` and the version (for example `v1.1.0`)
+   and push the tag. The Release workflow publishes to the Marketplace and creates a GitHub
+   release. It stops if the tag does not match `pluginVersion` or `CHANGELOG.md` has no section
+   for the version.
+
 ## Troubleshooting
 
 The plugin writes to the IDE log (**Help → Show Log in Finder/Explorer**). Search `idea.log` for
-`TerminalTabColor` to see which menu it hooked into and which commands it detected.
+`TerminalTabColor` to see which commands it detected, and whether colored tab borders are
+unavailable in your IDE version.
 
 ## License
 

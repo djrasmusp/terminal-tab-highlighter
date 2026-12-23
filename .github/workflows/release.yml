@@ -30,6 +30,14 @@ jobs:
             exit 1
           fi
 
+      - name: Check CHANGELOG.md has a section for this version
+        run: |
+          version=$(grep '^pluginVersion' gradle.properties | cut -d= -f2 | tr -d ' ')
+          if ! grep -q "^## \[${version}\]" CHANGELOG.md; then
+            echo "::error::CHANGELOG.md has no '## [${version}]' section. Run ./gradlew patchChangelog and commit before tagging."
+            exit 1
+          fi
+
       - name: Build plugin
         run: ./gradlew buildPlugin
 

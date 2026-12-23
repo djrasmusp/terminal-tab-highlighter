@@ -20,6 +20,9 @@ class TerminalTabColorRules : PersistentStateComponent<TerminalTabColorRules.Sta
             "opencode" to "#46A758", // green
             "claude" to "#F7811F",   // orange
         )
+
+        /** A [TabStyle] name. */
+        var tabStyle: String = TabStyle.FILL.name
     }
 
     private var state = State()
@@ -29,6 +32,12 @@ class TerminalTabColorRules : PersistentStateComponent<TerminalTabColorRules.Sta
     override fun loadState(state: State) {
         XmlSerializerUtil.copyBean(state, this.state)
     }
+
+    var tabStyle: TabStyle
+        get() = TabStyle.entries.firstOrNull { it.name == state.tabStyle } ?: TabStyle.FILL
+        set(value) {
+            state.tabStyle = value.name
+        }
 
     /** Returns the color for the first recognised command in [commandLine], or null. */
     fun colorFor(commandLine: String): Color? {
@@ -40,18 +49,12 @@ class TerminalTabColorRules : PersistentStateComponent<TerminalTabColorRules.Sta
         return null
     }
 
-    fun asText(): String = state.rules.entries.joinToString("\n") { "${it.key}=${it.value}" }
-
-    /** Parses "command=#RRGGBB" lines; invalid lines are ignored. */
-    fun setFromText(text: String) {
-        val parsed = linkedMapOf<String, String>()
-        for (line in text.lines()) {
-            val key = line.substringBefore('=', "").trim().lowercase()
-            val value = line.substringAfter('=', "").trim()
-            if (key.isNotEmpty() && TerminalTabColorService.parse(value) != null) parsed[key] = value
+    /** command -> "#RRGGBB", as edited in Settings | Tools | Terminal Tab Color. */
+    var rules: Map<String, String>
+        get() = state.rules.toMap()
+        set(value) {
+            state.rules = LinkedHashMap(value)
         }
-        state.rules = parsed
-    }
 
     private fun commandName(segment: String): String? {
         val tokens = segment.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }

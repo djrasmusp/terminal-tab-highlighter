@@ -6,24 +6,20 @@
     <description><![CDATA[
         <p>Color your terminal tabs, so you can tell them apart at a glance.</p>
         <ul>
-            <li><b>Pick a color by hand:</b> right-click a terminal tab and choose
-                <i>Set Terminal Tab Color…</i>. Choose one of eight preset colors, a custom color
-                from the color picker, or clear the color.</li>
             <li><b>Color by command:</b> a tab changes color automatically while a known command runs
                 in it. By default <code>claude</code> turns the tab orange and <code>opencode</code>
-                turns it green. Edit the rules under <i>Tools | Edit Terminal Tab Color Rules…</i>.</li>
+                turns it green. Add commands and change their colors under
+                <i>Settings | Tools | Terminal Tab Color</i>.</li>
+            <li><b>Pick a color by hand:</b> right-click a terminal tab and choose
+                <i>Color Terminal Tab</i>. Choose one of eight preset colors, a custom color
+                from the color picker, or clear the color. A color picked by hand wins over the
+                command color, for that tab until you close it.</li>
         </ul>
-        <p>Manual colors are remembered per project by the IDE. Automatic colors need the terminal's
-        shell integration, which supports Bash, Zsh and PowerShell.</p>
+        <p>Automatic colors need the terminal's shell integration, which supports Bash, Zsh and
+        PowerShell.</p>
     ]]></description>
 
-    <change-notes><![CDATA[
-        <p>First release.</p>
-        <ul>
-            <li>Set a terminal tab's color from its right-click menu: preset colors, a color picker or clear.</li>
-            <li>Automatic tab colors by running command, with editable rules.</li>
-        </ul>
-    ]]></change-notes>
+    <!-- Change notes come from CHANGELOG.md, added at build time (see build.gradle.kts). -->
 
     <depends>com.intellij.modules.platform</depends>
     <depends>org.jetbrains.plugins.terminal</depends>
@@ -32,22 +28,21 @@
         <projectService serviceImplementation="com.rasmusp.terminaltabcolor.TerminalTabColorService"/>
         <applicationService serviceImplementation="com.rasmusp.terminaltabcolor.TerminalTabColorRules"/>
         <postStartupActivity implementation="com.rasmusp.terminaltabcolor.TerminalTabColorStartup"/>
+        <applicationConfigurable parentId="tools"
+                                 id="com.rasmusp.terminal-tab-color"
+                                 displayName="Terminal Tab Color"
+                                 instance="com.rasmusp.terminaltabcolor.TerminalTabColorConfigurable"/>
     </extensions>
 
     <actions>
-        <!-- Always reachable via Tools menu / Find Action. TerminalTabColorStartup additionally
-             tries to add it to the terminal tab's right-click menu (see TerminalMenuHook). -->
+        <!-- The tab right-click menu, shared by all tool windows; the action hides itself outside
+             the Terminal. Terminal's own "Rename" action lives in the same group. -->
         <action id="TerminalTabColor.SetColor"
                 class="com.rasmusp.terminaltabcolor.SetTerminalTabColorAction"
-                text="Set Terminal Tab Color…"
-                description="Choose a color for the selected terminal tab">
-            <add-to-group group-id="ToolsMenu" anchor="last"/>
-        </action>
-        <action id="TerminalTabColor.EditRules"
-                class="com.rasmusp.terminaltabcolor.EditTerminalTabColorRulesAction"
-                text="Edit Terminal Tab Color Rules…"
-                description="Choose which command gives which terminal tab color (e.g. claude = orange)">
-            <add-to-group group-id="ToolsMenu" anchor="last"/>
+                text="Color Terminal Tab"
+                icon="/icons/colorTab.svg"
+                description="Choose a color for this terminal tab">
+            <add-to-group group-id="ToolWindowContextMenu" anchor="last"/>
         </action>
     </actions>
 </idea-plugin>
