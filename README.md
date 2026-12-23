@@ -67,10 +67,23 @@ To compile against an IDE you have installed instead of downloading one:
 
 The platform version is set by `platformVersion` in `gradle.properties`.
 
+## Releasing
+
+Changes are collected in [CHANGELOG.md](CHANGELOG.md) under **Unreleased**. The section for the
+version being built becomes the plugin's "What's New" on the JetBrains Marketplace.
+
+1. Set `pluginVersion` in `gradle.properties` to the new version.
+2. Run `./gradlew patchChangelog`. It turns **Unreleased** into a dated section for that version.
+3. Commit, merge to `main`, then tag the merge with `v` and the version (for example `v1.1.0`)
+   and push the tag. The Release workflow publishes to the Marketplace and creates a GitHub
+   release. It stops if the tag does not match `pluginVersion` or `CHANGELOG.md` has no section
+   for the version.
+
 ## Troubleshooting
 
 The plugin writes to the IDE log (**Help → Show Log in Finder/Explorer**). Search `idea.log` for
-`TerminalTabColor` to see which menu it hooked into and which commands it detected.
+`TerminalTabColor` to see which commands it detected, and whether colored tab borders are
+unavailable in your IDE version.
 
 ## License
 

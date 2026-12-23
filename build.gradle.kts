@@ -1,6 +1,9 @@
+import org.jetbrains.changelog.Changelog
+
 plugins {
     id("org.jetbrains.kotlin.jvm") version "2.3.0"
     id("org.jetbrains.intellij.platform") version "2.20.1"
+    id("org.jetbrains.changelog") version "2.5.0"
 }
 
 group = "com.rasmusp"
@@ -35,6 +38,17 @@ intellijPlatform {
             sinceBuild = "262"
             untilBuild = provider { null }
         }
+        // "What's New" on the Marketplace: this version's section of CHANGELOG.md, or Unreleased.
+        changeNotes = providers.gradleProperty("pluginVersion").map { pluginVersion ->
+            with(changelog) {
+                renderItem(
+                    (getOrNull(pluginVersion) ?: getUnreleased())
+                        .withHeader(false)
+                        .withEmptySections(false),
+                    Changelog.OutputType.HTML,
+                )
+            }
+        }
     }
     buildSearchableOptions = false
 
@@ -44,4 +58,9 @@ intellijPlatform {
         token = providers.gradleProperty("jetbrainsMarketplaceToken")
             .orElse(providers.environmentVariable("PUBLISH_TOKEN"))
     }
+}
+
+changelog {
+    // Before tagging a release, `./gradlew patchChangelog` turns [Unreleased] into a dated section.
+    repositoryUrl = "https://github.com/djrasmusp/terminal-tab-highlighter"
 }
