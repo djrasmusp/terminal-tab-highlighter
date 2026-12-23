@@ -206,7 +206,8 @@ class TerminalTabColorService(private val project: Project) : Disposable {
 
         /** ToolWindowContentUi.NOT_SELECTED_TAB_ICON_TRANSPARENT, looked up by name: the class is internal. */
         /** Looked up each time: it only exists once the IDE has loaded that class. */
-        @Suppress("UNCHECKED_CAST")
+        // findKeyByName is deprecated with no replacement; kept on purpose, and null is handled if it goes away.
+        @Suppress("UNCHECKED_CAST", "DEPRECATION")
         private val ICON_TRANSPARENT: Key<Boolean>?
             get() = Key.findKeyByName("NotSelectedIconTransparent") as Key<Boolean>?
 
