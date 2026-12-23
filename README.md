@@ -4,6 +4,8 @@
 [![Version](https://img.shields.io/jetbrains/plugin/v/37428-terminal-tab-color.svg)](https://plugins.jetbrains.com/plugin/37428-terminal-tab-color)
 [![Downloads](https://img.shields.io/jetbrains/plugin/d/37428-terminal-tab-color.svg)](https://plugins.jetbrains.com/plugin/37428-terminal-tab-color)
 
+![Terminal tabs with colored backgrounds and with colored dots](docs/promo.png)
+
 A JetBrains IDE plugin that colors terminal tabs, so you can tell them apart at a glance.
 
 - **Pick a color by hand:** right-click a terminal tab and choose **Color Terminal Tab**. Pick one of
