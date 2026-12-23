@@ -1,13 +1,10 @@
 package com.rasmusp.terminaltabcolor
 
-import com.intellij.openapi.actionSystem.ActionUpdateThread
 import com.intellij.openapi.actionSystem.AnActionEvent
-import com.intellij.openapi.actionSystem.DataKey
-import com.intellij.openapi.actionSystem.PlatformDataKeys
 import com.intellij.openapi.components.service
-import com.intellij.openapi.project.DumbAwareAction
 import com.intellij.openapi.ui.popup.JBPopupFactory
-import com.intellij.openapi.wm.ToolWindowManager
+import com.intellij.openapi.wm.ToolWindow
+import com.intellij.openapi.wm.ToolWindowContextMenuActionBase
 import com.intellij.ui.ColorChooserService
 import com.intellij.ui.ColoredListCellRenderer
 import com.intellij.util.ui.ColorIcon
@@ -15,7 +12,7 @@ import com.intellij.ui.content.Content
 import java.awt.Color
 import javax.swing.JList
 
-class SetTerminalTabColorAction : DumbAwareAction() {
+class SetTerminalTabColorAction : ToolWindowContextMenuActionBase() {
 
     private class Choice(val title: String, val color: Color?, val custom: Boolean = false)
 
@@ -32,26 +29,18 @@ class SetTerminalTabColorAction : DumbAwareAction() {
         Choice("Clear color", null),
     )
 
-    override fun getActionUpdateThread() = ActionUpdateThread.BGT
-
-    override fun update(e: AnActionEvent) {
-        // The action sits in the shared tool window tab menu, so only show it there for Terminal tabs.
-        val inOtherToolWindowMenu = e.isFromContextMenu &&
-            e.getData(PlatformDataKeys.TOOL_WINDOW)?.id != TERMINAL_TOOL_WINDOW_ID
-        e.presentation.isEnabledAndVisible = e.project != null && !inOtherToolWindowMenu
+    override fun update(e: AnActionEvent, toolWindow: ToolWindow, content: Content?) {
+        // The tab menu is shared by all tool windows, so only show the action for Terminal tabs.
+        e.presentation.isEnabledAndVisible =
+            e.project != null && content != null && toolWindow.id == TERMINAL_TOOL_WINDOW_ID
     }
 
-    override fun actionPerformed(e: AnActionEvent) {
+    /** [content] is the right-clicked tab, or the selected tab when run from Find Action. */
+    override fun actionPerformed(e: AnActionEvent, toolWindow: ToolWindow, content: Content?) {
         val project = e.project ?: return
-        val toolWindow = ToolWindowManager.getInstance(project).getToolWindow(TERMINAL_TOOL_WINDOW_ID) ?: return
+        if (content == null) return
         val service = project.service<TerminalTabColorService>()
         service.attach(toolWindow)
-
-        // When invoked from a tab's right-click menu the platform puts the clicked tab under the
-        // data id "Content"; from the Tools menu / Find Action we fall back to the selected tab.
-        val content = e.getData(CONTENT_KEY)
-            ?: toolWindow.contentManager.selectedContent
-            ?: return
 
         val popup = JBPopupFactory.getInstance()
             .createPopupChooserBuilder(choices)
@@ -78,10 +67,5 @@ class SetTerminalTabColorAction : DumbAwareAction() {
             }
             .createPopup()
         popup.showInBestPositionFor(e.dataContext)
-    }
-
-    private companion object {
-        /** The platform puts the clicked tab under this id in a tool window tab's context menu. */
-        val CONTENT_KEY = DataKey.create<Content>("Content")
     }
 }

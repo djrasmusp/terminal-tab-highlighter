@@ -10,7 +10,7 @@ A JetBrains IDE plugin that colors terminal tabs, so you can tell them apart at 
   eight preset colors, **Custom…** for a color picker, or **Clear color**.
 - **Color by command:** a tab changes color automatically while a known command runs in it.
   By default `claude` turns the tab orange and `opencode` turns it green. When the command
-  ends, the tab goes back to its manual color, or to none.
+  ends, the tab loses the color again. A color picked by hand wins over the command color.
 
 Works in IntelliJ IDEA, WebStorm, PhpStorm, Rider and the other JetBrains IDEs, version 2026.2 and later.
 
@@ -18,21 +18,22 @@ Works in IntelliJ IDEA, WebStorm, PhpStorm, Rider and the other JetBrains IDEs, 
 
 ### Manual colors
 
-Right-click a terminal tab → **Set Terminal Tab Color…**. The action is also under
-**Tools → Set Terminal Tab Color…** and in **Find Action**, where it applies to the selected tab.
+Right-click a terminal tab → **Set Terminal Tab Color…**. It is also in **Find Action** while the
+terminal has focus, where it applies to the selected tab.
 
-Manual colors are saved per project by the IDE itself (in `.idea/workspace.xml`), so they survive
-a restart. A color belongs to the tab's name: rename the tab and the color follows it. Two tabs with
-the same name share a color.
+A color picked by hand wins over the command color, also while that command runs. It belongs to
+that one tab until you close it, and is not saved: new tabs, new windows and a restarted IDE start
+from the command colors. **Clear color** hands the tab back to the command colors.
 
 ### Automatic colors
 
-**Tools → Edit Terminal Tab Color Rules…** opens the rules, one per line:
+Edit the commands and their colors under **Settings → Tools → Terminal Tab Color**. Use **+** and
+**−** to add or remove a command, and double-click a color to change it. By default:
 
-```
-claude=#F7811F
-opencode=#46A758
-```
+| Command    | Color     |
+|------------|-----------|
+| `claude`   | `#F7811F` |
+| `opencode` | `#46A758` |
 
 The rules apply in every project. A command is matched on its first word, also after `&&`, `||`,
 `;` and `|`. `sudo`, `env`, `time`, `nohup`, `exec`, `command` and variable assignments such as

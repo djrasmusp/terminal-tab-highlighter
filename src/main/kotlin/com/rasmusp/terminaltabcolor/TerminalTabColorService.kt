@@ -2,22 +2,18 @@ package com.rasmusp.terminaltabcolor
 
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.application.ApplicationManager
-import com.intellij.openapi.components.PersistentStateComponent
-import com.intellij.openapi.components.State
-import com.intellij.openapi.components.Storage
-import com.intellij.openapi.components.StoragePathMacros
 import com.intellij.openapi.diagnostic.Logger
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.Disposer
 import com.intellij.openapi.wm.ToolWindow
 import com.intellij.openapi.wm.ToolWindowManager
 import com.intellij.openapi.wm.ex.ToolWindowManagerListener
+import com.intellij.ui.ColorUtil
 import com.intellij.ui.content.Content
 import com.intellij.ui.content.ContentManager
 import com.intellij.ui.content.ContentManagerEvent
 import com.intellij.ui.content.ContentManagerListener
 import com.intellij.util.concurrency.AppExecutorUtil
-import com.intellij.util.xmlb.XmlSerializerUtil
 import java.awt.Color
 import java.util.Collections
 import java.util.WeakHashMap
@@ -26,40 +22,24 @@ import java.util.concurrent.TimeUnit
 const val TERMINAL_TOOL_WINDOW_ID = "Terminal"
 
 /**
- * Remembers a color per terminal tab and paints it onto the tab.
- *
- * Two sources of color, the automatic one wins while it applies:
+ * Paints a color onto terminal tabs. Two sources of color:
+ *  - manual: picked by the user from the tab's right-click menu. Wins over the automatic color.
+ *    Belongs to that one tab and lasts until the tab is closed; nothing is stored, so new tabs and
+ *    new windows always start from the command rules.
  *  - automatic: a command from [TerminalTabColorRules] is running in the tab (e.g. claude -> orange).
- *    It lasts until the command ends. Not stored anywhere.
- *  - manual: picked by the user with "Set Terminal Tab Color…". Stored by the IDE in the project's
- *    workspace.xml (StoragePathMacros.WORKSPACE_FILE); we never write a file ourselves.
- *
- * Manual colors are keyed by the tab's display name. If a tab is renamed, its color follows it.
+ *    It lasts until the command ends.
  */
-@State(name = "TerminalTabColors", storages = [Storage(StoragePathMacros.WORKSPACE_FILE)])
-class TerminalTabColorService(private val project: Project) :
-    PersistentStateComponent<TerminalTabColorService.State>, Disposable {
-
-    class State {
-        /** tab display name -> "#RRGGBB" */
-        var colors: MutableMap<String, String> = linkedMapOf()
-    }
+class TerminalTabColorService(private val project: Project) : Disposable {
 
     private val log = Logger.getInstance(TerminalTabColorService::class.java)
-    private var state = State()
 
     // All of the below is touched on the EDT only.
     private val tracked: MutableSet<Content> = Collections.newSetFromMap(WeakHashMap())
+    private val manualColors = WeakHashMap<Content, Color>()
     private val autoColors = WeakHashMap<Content, Color>()
     private val watchers = WeakHashMap<Content, Disposable>()
     private var attachedTo: ContentManager? = null
     private var loggedApiProblem = false
-
-    override fun getState(): State = state
-
-    override fun loadState(state: State) {
-        XmlSerializerUtil.copyBean(state, this.state)
-    }
 
     override fun dispose() {}
 
@@ -94,6 +74,7 @@ class TerminalTabColorService(private val project: Project) :
                     override fun contentRemoved(event: ContentManagerEvent) {
                         watchers.remove(event.content)?.let { Disposer.dispose(it) }
                         autoColors.remove(event.content)
+                        manualColors.remove(event.content)
                     }
 
                     override fun selectionChanged(event: ContentManagerEvent) {
@@ -108,27 +89,17 @@ class TerminalTabColorService(private val project: Project) :
         }
     }
 
-    fun colorOf(content: Content): Color? = state.colors[content.displayName]?.let(::parse)
+    /** The color the tab shows right now, if any. */
+    fun colorOf(content: Content): Color? = manualColors[content] ?: autoColors[content]
 
-    /** Sets (or clears, with null) the manual color of a tab and remembers it. */
+    /** Sets (or clears, with null) the manual color of a tab, for as long as the tab is open. */
     fun setColor(content: Content, color: Color?) {
-        val name = content.displayName ?: return
-        if (color == null) state.colors.remove(name) else state.colors[name] = format(color)
+        if (color == null) manualColors.remove(content) else manualColors[content] = color
         refresh(content)
     }
 
     private fun track(content: Content) {
-        if (tracked.add(content)) {
-            content.addPropertyChangeListener { evt ->
-                if (evt.propertyName == Content.PROP_DISPLAY_NAME) {
-                    val old = evt.oldValue as? String
-                    val new = evt.newValue as? String
-                    val hex = old?.let { state.colors.remove(it) }
-                    if (hex != null && new != null) state.colors[new] = hex
-                }
-            }
-            refresh(content)
-        }
+        if (tracked.add(content)) refresh(content)
         hookCommands(content, 0)
     }
 
@@ -179,13 +150,19 @@ class TerminalTabColorService(private val project: Project) :
         }
     }
 
-    /** Paints the effective color: automatic if a rule applies right now, otherwise the manual one. */
+    /**
+     * Paints the effective color: the manual one, otherwise the automatic one.
+     * The IDE tints unselected tabs with the color at 40% opacity but fills the selected tab with the
+     * color as given, which makes dark text hard to read. Passing the color at 40% opacity already
+     * makes the selected tab look like the others (unselected tabs replace the opacity anyway).
+     */
     private fun refresh(content: Content) {
-        val color = autoColors[content] ?: colorOf(content)
-        content.tabColor = color
+        content.tabColor = colorOf(content)?.let { ColorUtil.withAlpha(it, TINT_ALPHA) }
     }
 
     companion object {
+        private const val TINT_ALPHA = 0.4
+
         fun format(c: Color): String = "#%06X".format(c.rgb and 0xFFFFFF)
         fun parse(hex: String): Color? = try { Color.decode(hex) } catch (_: NumberFormatException) { null }
     }
