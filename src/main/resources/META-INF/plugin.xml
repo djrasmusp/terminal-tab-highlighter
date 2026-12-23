@@ -11,7 +11,7 @@
                 turns it green. Add commands and change their colors under
                 <i>Settings | Tools | Terminal Tab Color</i>.</li>
             <li><b>Pick a color by hand:</b> right-click a terminal tab and choose
-                <i>Set Terminal Tab Color…</i>. Choose one of eight preset colors, a custom color
+                <i>Color Terminal Tab</i>. Choose one of eight preset colors, a custom color
                 from the color picker, or clear the color. A color picked by hand wins over the
                 command color, for that tab until you close it.</li>
         </ul>
@@ -22,12 +22,15 @@
     <change-notes><![CDATA[
         <h3>1.1.0</h3>
         <ul>
-            <li>The selected tab now gets the same soft tint as the other tabs, so its text is easy to read.</li>
+            <li>A colored selected tab now has the same soft tint and shape as the other tabs, with a border in its own color, so its text is easy to read.</li>
+            <li>A colored tab's close button is drawn in a deeper shade of the tab color, so it is easier to see.</li>
             <li>Command colors are now edited under <i>Settings | Tools | Terminal Tab Color</i>,
                 with a color picker for each command. The Tools menu entries are gone.</li>
             <li>A color picked by hand now wins over the command color. It belongs to that tab only
                 and is not stored, so new tabs and windows start from the command colors.</li>
-            <li><i>Set Terminal Tab Color…</i> now shows up when you right-click a terminal tab.</li>
+            <li><i>Color Terminal Tab</i> now shows up, with its own icon, when you right-click a terminal tab.</li>
+            <li>New tab style: show the color as a small dot before the tab name instead of coloring
+                the whole tab. Choose it under <i>Settings | Tools | Terminal Tab Color</i>.</li>
         </ul>
         <h3>1.0.0</h3>
         <ul>
@@ -53,7 +56,8 @@
              the Terminal. Terminal's own "Rename" action lives in the same group. -->
         <action id="TerminalTabColor.SetColor"
                 class="com.rasmusp.terminaltabcolor.SetTerminalTabColorAction"
-                text="Set Terminal Tab Color…"
+                text="Color Terminal Tab"
+                icon="/icons/colorTab.svg"
                 description="Choose a color for this terminal tab">
             <add-to-group group-id="ToolWindowContextMenu" anchor="last"/>
         </action>

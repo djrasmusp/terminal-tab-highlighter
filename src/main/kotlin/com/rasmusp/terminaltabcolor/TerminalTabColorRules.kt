@@ -20,6 +20,9 @@ class TerminalTabColorRules : PersistentStateComponent<TerminalTabColorRules.Sta
             "opencode" to "#46A758", // green
             "claude" to "#F7811F",   // orange
         )
+
+        /** A [TabStyle] name. */
+        var tabStyle: String = TabStyle.FILL.name
     }
 
     private var state = State()
@@ -29,6 +32,12 @@ class TerminalTabColorRules : PersistentStateComponent<TerminalTabColorRules.Sta
     override fun loadState(state: State) {
         XmlSerializerUtil.copyBean(state, this.state)
     }
+
+    var tabStyle: TabStyle
+        get() = TabStyle.entries.firstOrNull { it.name == state.tabStyle } ?: TabStyle.FILL
+        set(value) {
+            state.tabStyle = value.name
+        }
 
     /** Returns the color for the first recognised command in [commandLine], or null. */
     fun colorFor(commandLine: String): Color? {

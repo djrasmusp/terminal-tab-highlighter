@@ -6,7 +6,7 @@
 
 A JetBrains IDE plugin that colors terminal tabs, so you can tell them apart at a glance.
 
-- **Pick a color by hand:** right-click a terminal tab and choose **Set Terminal Tab Color…**. Pick one of
+- **Pick a color by hand:** right-click a terminal tab and choose **Color Terminal Tab**. Pick one of
   eight preset colors, **Custom…** for a color picker, or **Clear color**.
 - **Color by command:** a tab changes color automatically while a known command runs in it.
   By default `claude` turns the tab orange and `opencode` turns it green. When the command
@@ -18,7 +18,7 @@ Works in IntelliJ IDEA, WebStorm, PhpStorm, Rider and the other JetBrains IDEs, 
 
 ### Manual colors
 
-Right-click a terminal tab → **Set Terminal Tab Color…**. It is also in **Find Action** while the
+Right-click a terminal tab → **Color Terminal Tab**. It is also in **Find Action** while the
 terminal has focus, where it applies to the selected tab.
 
 A color picked by hand wins over the command color, also while that command runs. It belongs to
@@ -34,6 +34,9 @@ Edit the commands and their colors under **Settings → Tools → Terminal Tab C
 |------------|-----------|
 | `claude`   | `#F7811F` |
 | `opencode` | `#46A758` |
+
+**Show the color as** at the top of that page picks the look: a colored tab, or a small colored
+dot before the tab name.
 
 The rules apply in every project. A command is matched on its first word, also after `&&`, `||`,
 `;` and `|`. `sudo`, `env`, `time`, `nohup`, `exec`, `command` and variable assignments such as
