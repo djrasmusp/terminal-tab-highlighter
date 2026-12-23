@@ -9,7 +9,7 @@ import com.intellij.ui.JBColor
 import com.intellij.ui.LayeredIcon
 import com.intellij.ui.tabs.JBTabPainter
 import com.intellij.ui.tabs.JBTabsPosition
-import com.intellij.util.ui.JBUI
+import com.intellij.ui.scale.JBUIScale
 import java.awt.Color
 import java.awt.Graphics2D
 import java.awt.Rectangle
@@ -132,7 +132,7 @@ internal class ColoredTabPainter(val delegate: JBTabPainter, private val layout:
                 g2.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE)
                 g2.color = color
                 g2.stroke = java.awt.BasicStroke(
-                    JBUI.scale(1.5f), java.awt.BasicStroke.CAP_ROUND, java.awt.BasicStroke.JOIN_ROUND,
+                    JBUIScale.scale(1.5f), java.awt.BasicStroke.CAP_ROUND, java.awt.BasicStroke.JOIN_ROUND,
                 )
                 // The cross takes the middle ~45% of the icon, like the IDE's own.
                 val arm = minOf(width, height) * 0.225

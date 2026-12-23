@@ -7,7 +7,7 @@ import com.intellij.openapi.ui.ComboBox
 import com.intellij.openapi.ui.Messages
 import com.intellij.ui.ColorChooserService
 import com.intellij.ui.ColoredTableCellRenderer
-import com.intellij.ui.SimpleListCellRenderer
+import com.intellij.ui.dsl.listCellRenderer.textListCellRenderer
 import com.intellij.ui.SimpleTextAttributes
 import com.intellij.ui.ToolbarDecorator
 import com.intellij.ui.table.TableView
@@ -55,7 +55,7 @@ class TerminalTabColorConfigurable : Configurable {
 
     private val model = ListTableModel<Rule>(commandColumn, colorColumn)
     private val styleBox = ComboBox(TabStyle.entries.toTypedArray()).apply {
-        renderer = SimpleListCellRenderer.create("") { it.title }
+        renderer = textListCellRenderer("") { it.title }
     }
     private var panel: JPanel? = null
 
